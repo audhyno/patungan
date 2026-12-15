@@ -2,6 +2,8 @@
 
 Kalkulator bagi tagihan (split bill) dalam Rupiah. Tiap orang bayar menu yang dia makan, plus bagian service, pajak dan ongkir.
 
+**Demo:** https://patungan-red.vercel.app (Vercel)
+
 ## Fitur
 - Tambah teman dan menu, pilih siapa saja yang ikut makan tiap menu
 - Service dan pajak (pajak dihitung dari subtotal + service, seperti di restoran)
