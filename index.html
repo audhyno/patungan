@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patungan</title>
+<meta name="claude:search" content="Kalkulator bagi tagihan atau patungan dalam Rupiah. Pengguna menambah teman dan menu, memilih siapa saja yang ikut tiap menu, mengisi service, pajak, diskon dan ongkir, lalu melihat nota berisi bagian tiap orang dan menyalin atau mengirim ringkasannya ke WhatsApp. Tampilan nota kertas putih di atas latar kuning mustard. Disebut juga split bill, bagi bill atau kalkulator patungan.">
+<meta name="description" content="Bagi tagihan makan bareng dengan adil: per menu, plus service, pajak, diskon dan ongkir. Kirim hasilnya ke WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2c14e,#2a2316);--ink:light-dark(#1d1a14,#f6efe0);--card:light-dark(#fffaf0,#3a3120);--line:light-dark(#e6d6ae,#56492f);--mute:light-dark(#6b5f45,#cbbb92);--field:light-dark(#fff,#2a2316);--red:#d6452b;--paper:#fffdf7;--pink:#22201b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+header{padding-block:clamp(24px,4vw,48px) 20px}
+h1{font-size:clamp(40px,6vw,64px);line-height:1;margin:0;font-weight:700;letter-spacing:-.02em}
+.sub{margin:10px 0 0;font-size:18px;max-width:52ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;padding-bottom:56px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:16px;padding:clamp(16px,2.5vw,24px);margin-bottom:18px;box-shadow:0 2px 0 #0000001a}
+.card h2{margin:0 0 12px;font-size:21px;line-height:1.2}
+label{font-size:14px;font-weight:500;display:grid;gap:4px}
+input,select{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);width:100%}
+.acara{max-width:520px;margin-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.org{display:inline-flex;align-items:center;gap:2px;background:var(--ink);color:var(--card);border-radius:999px;padding-left:14px;font-weight:500;min-height:40px}
+.org button{width:36px;height:40px;border:0;background:none;color:inherit;cursor:pointer;font-size:20px;border-radius:999px}
+#addOrg{display:flex;gap:6px;flex:1 1 200px}
+#addOrg input{flex:1}
+.btn{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--ink);color:var(--card);font-weight:700;cursor:pointer;white-space:nowrap}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 8.5em 4.6em 44px;gap:8px;padding:12px 0;border-top:1px dashed var(--line)}
+.item:first-child{border-top:0;padding-top:0}
+.who{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.who span{font-size:13px;color:var(--mute);margin-right:2px}
+.pc{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-size:14px;font-weight:500}
+.pc[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.pc.all{border-style:dashed}
+.warn{color:var(--red);font-size:13px;font-weight:500}
+.del{width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:24px;color:var(--mute);border-radius:10px}
+.del:hover{color:var(--red)}
+@media(max-width:520px){.item{grid-template-columns:minmax(0,1fr) 4.6em 44px}.item .nm{grid-column:1/-1}}
+.biaya{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.link{border:0;background:none;padding:0;text-decoration:underline;cursor:pointer;font-size:14px;color:var(--ink);min-height:32px}
+.side{position:relative}
+@media(min-width:901px){.side{position:sticky;top:20px}}
+.nota{position:relative;background:var(--paper);color:var(--pink);font-family:"DM Mono",ui-monospace,monospace;font-size:14.5px;padding:28px clamp(18px,3vw,28px) 24px;margin:10px 0 28px;filter:drop-shadow(0 10px 18px #0000002e)}
+.nota::before,.nota::after{content:"";position:absolute;left:0;right:0;height:10px}
+.nota::before{top:-10px;background:conic-gradient(from 135deg at top,var(--paper) 90deg,transparent 0) 0 0/20px 10px repeat-x}
+.nota::after{bottom:-10px;background:conic-gradient(from -45deg at bottom,var(--paper) 90deg,transparent 0) 0 0/20px 10px repeat-x}
+.nota h2{font-family:"DM Sans",sans-serif;font-size:26px;margin:0;line-height:1.1;text-align:center}
+.nota .ev{text-align:center;margin:4px 0 0}
+.nota .tg{text-align:center;color:#6d6658;margin:0 0 14px}
+.hr{border-top:2px dashed #cfc7b4;margin:14px 0}
+.ln{display:flex;justify-content:space-between;gap:12px}
+.ln span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ln.kecil{color:#6d6658;font-size:13px;padding-left:12px}
+.org-n{margin-bottom:14px}
+.org-n .ln:first-child{font-weight:500;font-size:17px;font-family:"DM Sans",sans-serif}
+.org-n .ln:first-child span:last-child{font-family:"DM Mono",monospace;font-weight:500}
+.porsi{height:6px;background:#efe8d6;border-radius:3px;margin:4px 0 6px;overflow:hidden}
+.porsi i{display:block;height:100%;background:var(--red)}
+.tot{font-size:20px;font-weight:500;font-family:"DM Sans",sans-serif}
+.tot span:last-child{font-family:"DM Mono",monospace}
+.bayar{margin:14px 0 0;text-align:center;background:#22201b;color:#fffdf7;padding:10px;border-radius:6px;font-family:"DM Sans",sans-serif;font-weight:500}
+.aksi{display:flex;flex-wrap:wrap;gap:10px}
+.aksi .btn{flex:1 1 160px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.wa{background:var(--red)!important;color:#fff!important}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d1a14;color:#fffaf0;padding:6px 6px 6px 16px;border-radius:12px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px #0005;width:max-content;max-width:calc(100% - 32px);z-index:5}
+.toast[hidden],.toast button[hidden]{display:none}
+.toast button{min-height:44px;padding:0 10px;border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+footer{padding:0 0 32px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Patungan</h1>
+  <p class="sub">Bagi tagihan makan bareng dengan adil: tiap orang bayar menu yang dia makan, plus bagian service, pajak dan ongkirnya.</p>
+  <label class="acara">Nama acara<input id="acara" maxlength="50" placeholder="Misalnya: makan malam Jumat"></label>
+</header>
+
+<main class="wrap grid">
+  <div>
+    <section class="card">
+      <h2>Siapa saja yang ikut?</h2>
+      <div class="chips" id="orang"></div>
+    </section>
+
+    <section class="card">
+      <h2>Menu yang dipesan</h2>
+      <div id="menu"></div>
+      <button class="btn alt" id="addMenu" type="button" style="margin-top:12px">Tambah menu</button>
+      <p class="note">Klik nama teman di bawah menu untuk memilih siapa yang ikut makan menu itu. Harga ditulis per porsi.</p>
+    </section>
+
+    <section class="card">
+      <h2>Biaya tambahan</h2>
+      <div class="biaya">
+        <label>Service (%)<input id="svc" type="number" min="0" max="100" step="0.5"></label>
+        <label>Pajak (%)<input id="tax" type="number" min="0" max="100" step="0.5"></label>
+        <label>Diskon (Rp)<input id="diskon" inputmode="numeric" placeholder="0"></label>
+        <label>Ongkir (Rp)<input id="ongkir" inputmode="numeric" placeholder="0"></label>
+        <label>Dibayar dulu oleh<select id="payer"></select></label>
+        <label>Pembulatan<select id="bulat"><option value="1">Tidak</option><option value="100">Ke atas Rp100</option><option value="500">Ke atas Rp500</option><option value="1000">Ke atas Rp1.000</option></select></label>
+      </div>
+      <p class="note">Pajak dihitung dari subtotal + service, seperti di kebanyakan restoran. Diskon dibagi sesuai porsi belanja, ongkir dibagi rata.</p>
+    </section>
+    <p class="note" id="contoh" hidden>Data di atas contoh. <button class="link" id="baru" type="button">Mulai patungan baru</button></p>
+  </div>
+
+  <aside class="side">
+    <div class="nota" id="nota" aria-live="polite"></div>
+    <div class="aksi">
+      <button class="btn" id="salin" type="button">Salin teks</button>
+      <a class="btn wa" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Kirim ke WhatsApp</a>
+    </div>
+  </aside>
+</main>
+<footer class="wrap">Dibuat dengan HTML, CSS dan JavaScript murni. Data tersimpan di browser kamu.</footer>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button id="undo">Urungkan</button></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const KEY = 'patungan-v1';
+const rp = n => 'Rp ' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Math.round(n));
+const angka = new Intl.NumberFormat('id-ID');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = s => +String(s).replace(/\D/g, '') || 0;
+let seq = 0;
+const uid = () => Date.now().toString(36) + (seq++).toString(36);
+
+function contoh() {
+  const o = ['Andi', 'Budi', 'Citra', 'Dewi'].map(nama => ({ id: uid(), nama }));
+  const [a, b, c, d] = o.map(x => x.id), semua = o.map(x => x.id);
+  return {
+    contoh: true, acara: 'Makan malam di warung sate', orang: o,
+    menu: [
+      { id: uid(), nama: 'Sate ayam (10 tusuk)', harga: 35000, qty: 2, ikut: [a, b] },
+      { id: uid(), nama: 'Nasi goreng spesial', harga: 28000, qty: 1, ikut: [c] },
+      { id: uid(), nama: 'Mie goreng', harga: 25000, qty: 1, ikut: [d] },
+      { id: uid(), nama: 'Tahu dan tempe goreng', harga: 15000, qty: 1, ikut: semua.slice() },
+      { id: uid(), nama: 'Es teh manis', harga: 6000, qty: 4, ikut: semua.slice() }
+    ],
+    svc: 5, tax: 10, diskon: 0, ongkir: 0, payer: b, bulat: 1
+  };
+}
+const kosong = () => ({ contoh: false, acara: '', orang: [], menu: [], svc: 0, tax: 10, diskon: 0, ongkir: 0, payer: '', bulat: 1 });
+
+let S = null;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!S || !Array.isArray(S.orang) || !Array.isArray(S.menu)) S = contoh();
+const simpan = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+let tt;
+function toast(pesan, urungkan) {
+  const el = $('#toast'), u = $('#undo');
+  $('#toastTxt').textContent = pesan;
+  u.hidden = !urungkan;
+  u.onclick = () => { urungkan(); el.hidden = true; };
+  el.hidden = false; clearTimeout(tt);
+  tt = setTimeout(() => { el.hidden = true; }, 5000);
+}
+
+function hitung() {
+  const P = S.orang, n = P.length, per = {};
+  P.forEach(p => { per[p.id] = { sub: 0, lines: [] }; });
+  let sub = 0;
+  S.menu.forEach(m => {
+    const tot = m.harga * m.qty, ikut = m.ikut.filter(id => per[id]);
+    if (!tot || !ikut.length) return;
+    sub += tot;
+    const bag = tot / ikut.length;
+    ikut.forEach(id => per[id].lines.push({ nama: m.nama || 'Menu', bag, bagi: ikut.length }));
+    ikut.forEach(id => { per[id].sub += bag; });
+  });
+  const svc = sub * S.svc / 100, tax = (sub + svc) * S.tax / 100;
+  const disc = Math.min(S.diskon, sub + svc + tax), ong = n ? S.ongkir : 0;
+  const total = sub + svc + tax - disc + ong;
+  const k = (1 + S.svc / 100) * (1 + S.tax / 100);
+  P.forEach(p => {
+    const o = per[p.id], r = sub ? o.sub / sub : 0;
+    o.total = o.sub * k - disc * r + (n ? ong / n : 0);
+    o.bayar = Math.ceil(Math.round(o.total) / S.bulat) * S.bulat;
+  });
+  const dibayar = P.reduce((a, p) => a + per[p.id].bayar, 0);
+  return { sub, svc, tax, disc, ong, total, per, dibayar };
+}
+
+function teksWA(h) {
+  const payer = S.orang.find(p => p.id === S.payer);
+  return [
+    `*Patungan${S.acara ? ': ' + S.acara : ''}*`,
+    `Total tagihan: ${rp(h.total)}`, '',
+    ...S.orang.map(p => `${p.nama}: ${rp(h.per[p.id].bayar)}`), '',
+    payer ? `Transfer ke ${payer.nama} ya. Makasih!` : 'Makasih!'
+  ].join('\n');
+}
+
+function renderNota() {
+  const h = hitung();
+  const tgl = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const payer = S.orang.find(p => p.id === S.payer);
+  const orang = S.orang.map(p => {
+    const o = h.per[p.id], porsi = h.dibayar ? o.bayar / h.dibayar * 100 : 0;
+    return `<div class="org-n"><div class="ln"><span>${esc(p.nama)}</span><span>${rp(o.bayar)}</span></div>
+      <div class="porsi"><i style="width:${porsi.toFixed(1)}%"></i></div>
+      ${o.lines.map(l => `<div class="ln kecil"><span>${esc(l.nama)}${l.bagi > 1 ? ' ÷' + l.bagi : ''}</span><span>${rp(l.bag)}</span></div>`).join('')}</div>`;
+  }).join('');
+  const baris = (lbl, v, show = true) => show ? `<div class="ln"><span>${lbl}</span><span>${v}</span></div>` : '';
+  $('#nota').innerHTML = `<h2>Nota patungan</h2>
+    ${S.acara ? `<p class="ev">${esc(S.acara)}</p>` : ''}
+    <p class="tg">${esc(tgl)}</p>
+    <div class="hr"></div>
+    ${orang || '<p>Tambahkan teman dulu.</p>'}
+    <div class="hr"></div>
+    ${baris('Subtotal', rp(h.sub))}
+    ${baris(`Service ${S.svc}%`, rp(h.svc), S.svc > 0)}
+    ${baris(`Pajak ${S.tax}%`, rp(h.tax), S.tax > 0)}
+    ${baris('Diskon', '−' + rp(h.disc), h.disc > 0)}
+    ${baris('Ongkir', rp(h.ong), h.ong > 0)}
+    <div class="hr"></div>
+    <div class="ln tot"><span>Total</span><span>${rp(h.total)}</span></div>
+    ${S.bulat > 1 && S.orang.length ? baris('Setelah pembulatan', rp(h.dibayar)) : ''}
+    ${payer ? `<p class="bayar">Transfer ke ${esc(payer.nama)}</p>` : ''}`;
+  $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent(teksWA(h));
+  $('#contoh').hidden = !S.contoh;
+  S.menu.forEach(m => {
+    const w = document.querySelector(`.item[data-id="${m.id}"] .warn`);
+    if (w) w.hidden = m.ikut.some(id => S.orang.some(p => p.id === id));
+  });
+}
+
+function renderOrang() {
+  $('#orang').innerHTML = S.orang.map(p => `<span class="org">${esc(p.nama)}<button type="button" data-id="${esc(p.id)}" aria-label="Hapus ${esc(p.nama)}">×</button></span>`).join('') +
+    `<form id="addOrg"><input id="namaBaru" placeholder="Nama teman" maxlength="20" aria-label="Nama teman"><button class="btn">Tambah</button></form>`;
+  $('#payer').innerHTML = '<option value="">Belum ditentukan</option>' + S.orang.map(p => `<option value="${esc(p.id)}">${esc(p.nama)}</option>`).join('');
+  $('#payer').value = S.orang.some(p => p.id === S.payer) ? S.payer : '';
+}
+
+function renderMenu() {
+  $('#menu').innerHTML = S.menu.map(m => `<div class="item" data-id="${esc(m.id)}">
+    <input class="nm" value="${esc(m.nama)}" placeholder="Nama menu" aria-label="Nama menu" maxlength="40">
+    <input class="hg" inputmode="numeric" value="${m.harga ? angka.format(m.harga) : ''}" placeholder="Harga" aria-label="Harga per porsi">
+    <input class="qt" type="number" min="1" max="99" value="${m.qty}" aria-label="Jumlah porsi">
+    <button class="del" type="button" aria-label="Hapus menu">×</button>
+    <div class="who"><span>Ikut:</span>${S.orang.map(p => `<button type="button" class="pc" data-p="${esc(p.id)}" aria-pressed="${m.ikut.includes(p.id)}">${esc(p.nama)}</button>`).join('')}
+    ${S.orang.length > 1 ? '<button type="button" class="pc all">Semua</button>' : ''}<span class="warn" hidden>Pilih minimal satu orang</span></div></div>`).join('') ||
+    '<p class="note" style="margin:0">Belum ada menu.</p>';
+}
+
+const renderSemua = () => { renderOrang(); renderMenu(); renderNota(); };
+const ubah = () => { simpan(); renderNota(); };
+const menuDari = el => S.menu.find(m => m.id === el.closest('.item')?.dataset.id);
+const formatRp = el => { const v = num(el.value); el.value = v ? angka.format(v) : ''; return v; };
+
+function isiForm() {
+  $('#acara').value = S.acara; $('#svc').value = S.svc; $('#tax').value = S.tax;
+  $('#diskon').value = S.diskon ? angka.format(S.diskon) : ''; $('#ongkir').value = S.ongkir ? angka.format(S.ongkir) : '';
+  $('#bulat').value = String(S.bulat);
+}
+
+$('#acara').addEventListener('input', e => { S.acara = e.target.value.trim(); ubah(); });
+$('#svc').addEventListener('input', e => { S.svc = Math.min(100, Math.max(0, +e.target.value || 0)); ubah(); });
+$('#tax').addEventListener('input', e => { S.tax = Math.min(100, Math.max(0, +e.target.value || 0)); ubah(); });
+$('#diskon').addEventListener('input', e => { S.diskon = formatRp(e.target); ubah(); });
+$('#ongkir').addEventListener('input', e => { S.ongkir = formatRp(e.target); ubah(); });
+$('#payer').addEventListener('change', e => { S.payer = e.target.value; ubah(); });
+$('#bulat').addEventListener('change', e => { S.bulat = +e.target.value || 1; ubah(); });
+
+$('#orang').addEventListener('submit', e => {
+  e.preventDefault();
+  const nama = $('#namaBaru').value.trim(); if (!nama) return;
+  const p = { id: uid(), nama };
+  const lama = S.orang.map(x => x.id);
+  S.menu.forEach(m => { if (lama.length && lama.every(id => m.ikut.includes(id))) m.ikut.push(p.id); });
+  S.orang.push(p);
+  simpan(); renderSemua();
+  $('#namaBaru').focus();
+});
+$('#orang').addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return;
+  const snap = JSON.stringify(S);
+  const i = S.orang.findIndex(p => p.id === b.dataset.id), [p] = S.orang.splice(i, 1);
+  S.menu.forEach(m => { m.ikut = m.ikut.filter(id => id !== p.id); });
+  if (S.payer === p.id) S.payer = '';
+  simpan(); renderSemua();
+  toast(`${p.nama} dihapus`, () => { S = JSON.parse(snap); simpan(); isiForm(); renderSemua(); });
+});
+
+$('#addMenu').addEventListener('click', () => {
+  const m = { id: uid(), nama: '', harga: 0, qty: 1, ikut: S.orang.map(p => p.id) };
+  S.menu.push(m); simpan(); renderMenu(); renderNota();
+  document.querySelector(`.item[data-id="${m.id}"] .nm`).focus();
+});
+$('#menu').addEventListener('input', e => {
+  const m = menuDari(e.target); if (!m) return;
+  if (e.target.classList.contains('nm')) m.nama = e.target.value.trim();
+  if (e.target.classList.contains('hg')) m.harga = formatRp(e.target);
+  if (e.target.classList.contains('qt')) m.qty = Math.min(99, Math.max(1, parseInt(e.target.value, 10) || 1));
+  ubah();
+});
+$('#menu').addEventListener('click', e => {
+  const m = menuDari(e.target); if (!m) return;
+  const item = e.target.closest('.item');
+  if (e.target.closest('.del')) {
+    const i = S.menu.indexOf(m); S.menu.splice(i, 1);
+    simpan(); renderMenu(); renderNota();
+    toast(`${m.nama || 'Menu'} dihapus`, () => { S.menu.splice(i, 0, m); simpan(); renderMenu(); renderNota(); });
+    return;
+  }
+  const pc = e.target.closest('.pc'); if (!pc) return;
+  if (pc.classList.contains('all')) m.ikut = S.orang.map(p => p.id);
+  else m.ikut = m.ikut.includes(pc.dataset.p) ? m.ikut.filter(id => id !== pc.dataset.p) : [...m.ikut, pc.dataset.p];
+  item.querySelectorAll('.pc[data-p]').forEach(b => b.setAttribute('aria-pressed', m.ikut.includes(b.dataset.p)));
+  ubah();
+});
+
+$('#baru').addEventListener('click', () => {
+  const snap = JSON.stringify(S);
+  S = kosong(); simpan(); isiForm(); renderSemua();
+  toast('Contoh dihapus. Mulai tambahkan teman.', () => { S = JSON.parse(snap); simpan(); isiForm(); renderSemua(); });
+  $('#namaBaru').focus();
+});
+
+$('#salin').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(teksWA(hitung())); toast('Teks tersalin. Tempel di grup chat.'); }
+  catch (e) { toast('Browser menolak menyalin. Coba lagi.'); }
+});
+
+isiForm();
+renderSemua();
+}
+</script>
+</body>
+</html>
